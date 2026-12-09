@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="焦虑速记">
 <title>焦虑速记表</title>
-<link rel="manifest" href="./manifest.webmanifest">
+<link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <style>
@@ -238,6 +238,20 @@
   .toast.on{opacity:1;transform:translate(-50%,0)}
   .sepline{height:1px;background:var(--line);margin:12px 0}
   .importwrap{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+
+  /* 安装提示条 */
+  .ibanner{
+    display:flex;gap:10px;align-items:flex-start;background:var(--chip);
+    border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;
+    font-size:13px;line-height:1.55
+  }
+  .ibanner .ib-t{flex:1;min-width:0;color:var(--ink)}
+  .ibanner .ib-a{display:flex;gap:6px;flex:none}
+  .ibanner button{
+    font:inherit;font-size:12px;font-weight:650;border-radius:9px;padding:7px 10px;
+    border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer
+  }
+  .ibanner button#ibClose{border-color:var(--line);color:var(--sub);padding:7px 9px}
 </style>
 </head>
 <body>
@@ -249,6 +263,14 @@
     <div class="dot" id="saveState"></div>
     <button class="inst" id="btnInstall" type="button">装到桌面</button>
   </header>
+
+  <div class="ibanner" id="ibanner" style="display:none">
+    <div class="ib-t" id="ibText"></div>
+    <div class="ib-a">
+      <button type="button" id="ibCopy">复制链接</button>
+      <button type="button" id="ibClose" title="不再提示">×</button>
+    </div>
+  </div>
 
   <!-- ① 事件 -->
   <section class="card">
@@ -1129,18 +1151,58 @@
   /* ================= PWA ================= */
 
   let deferredPrompt = null;
-  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  const UA = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/i.test(UA) ||
                 (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const standalone = window.matchMedia("(display-mode: standalone)").matches ||
                      window.navigator.standalone === true;
+  const shell = {
+    wechat: /MicroMessenger/i.test(UA),
+    qq: /\bQQ\//i.test(UA),
+    qqBrowser: /QQBrowser/i.test(UA),
+    quark: /Quark/i.test(UA),
+    uc: /UCBrowser|UCWEB/i.test(UA),
+    miui: /MiuiBrowser/i.test(UA),
+    huawei: /HuaweiBrowser/i.test(UA),
+    secure: window.isSecureContext && location.protocol !== "file:"
+  };
+
+  // 不同环境说不同的话——"无法安装"九成是浏览器壳体不支持
+  function installGuide(){
+    if(shell.wechat) return "你在微信里打开，微信不支持安装。点右上角「…」→「在浏览器打开」，那里再装。";
+    if(shell.qq) return "你在 QQ 里打开，QQ 不支持安装。点右上角「…」→「在浏览器打开」。";
+    if(shell.quark) return "夸克：右下角「≡」（或菜单）→「添加到桌面」。";
+    if(shell.uc) return "UC：底部「☰」→「添加到桌面」。";
+    if(shell.miui) return "小米浏览器：底部「≡」→「添加到桌面」。";
+    if(shell.huawei) return "华为浏览器：底部「≡」→「添加到桌面」。";
+    if(isIOS) return "Safari：点底部「分享」⤴ → 向下滑，找「添加到主屏幕」。";
+    if(!shell.secure) return "当前不是 https，浏览器不给装。用上面的线上地址。";
+    return "点右上角「装到桌面」；如果没有反应，用浏览器菜单里的「安装应用 / 添加到主屏幕」。";
+  }
+
+  function showBanner(){
+    if(standalone) return;
+    if(localStorage.getItem("aq2_ibanner") === "off") return;
+    const b = $("#ibanner");
+    if(!b) return;
+    $("#ibText").textContent = installGuide();
+    b.style.display = "flex";
+  }
+  $("#ibClose").addEventListener("click", () => {
+    $("#ibanner").style.display = "none";
+    try { localStorage.setItem("aq2_ibanner", "off"); } catch(e){}
+  });
+  $("#ibCopy").addEventListener("click", async () => {
+    const ok = await copyText(location.href);
+    toast(ok ? "链接已复制，粘到浏览器里打开" : "复制失败了");
+  });
 
   function installLabel(){
     const b = $("#btnInstall");
     if(standalone){ b.style.display = "none"; return; }
     b.style.display = "inline-block";
-    b.textContent = (isIOS || !window.isSecureContext || location.protocol === "file:") ? "加到桌面" : "装到桌面";
+    b.textContent = (isIOS || !shell.secure || deferredPrompt === null) ? "加到桌面" : "装到桌面";
   }
-  installLabel();
 
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
@@ -1159,23 +1221,24 @@
       b.style.display = "none";
       return;
     }
-    if(isIOS){
-      toast("Safari：点底部「分享」⤴ → 向下找「添加到主屏幕」");
-      return;
+    // 首次访问常见情况：SW 刚装好，页面还没被接管，Chrome 这时不给装
+    if(shell.secure && "serviceWorker" in navigator){
+      try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if(reg && !navigator.serviceWorker.controller){
+          await reg.update().catch(()=>{});
+          toast("离线缓存还在准备，刷新一次页面再点这里");
+          return;
+        }
+      } catch(e){}
     }
-    if(location.protocol === "file:"){
-      toast("本地文件模式没法装。用「启动焦虑速记表.bat」打开再点这里");
-      return;
-    }
-    if(!window.isSecureContext){
-      toast("Chrome：右上 ⋮ →「添加到主屏幕」（局域网 http 下没有离线缓存）");
-      return;
-    }
-    toast("浏览器地址栏菜单里选「安装 / 添加到主屏幕」");
+    showBanner();
+    toast(installGuide());
   });
 
   window.addEventListener("appinstalled", () => {
     $("#btnInstall").style.display = "none";
+    $("#ibanner").style.display = "none";
     toast("已装到桌面");
   });
   if("serviceWorker" in navigator && location.protocol !== "file:"){
@@ -1189,6 +1252,21 @@
   migrateV1();
   restoreDraft();
   renderHist();
+  installLabel();
+  showBanner();
+
+  // 首次访问时 SW 可能还没接管页面，Chrome 这时会把「安装应用」判为不可用。
+  // 只在第一次（每个会话一次）自动再加载一遍，之后按钮就是真能装的状态。
+  (function ensureControlled(){
+    if(location.protocol === "file:") return;
+    if(!("serviceWorker" in navigator)) return;
+    if(navigator.serviceWorker.controller) return;
+    if(sessionStorage.getItem("aq2_reloaded") === "1") return;
+    navigator.serviceWorker.ready.then(() => {
+      sessionStorage.setItem("aq2_reloaded", "1");
+      if(!navigator.serviceWorker.controller){ location.reload(); }
+    }).catch(() => {});
+  })();
 })();
 </script>
 </body>

@@ -1,9 +1,10 @@
 /* 焦虑速记表 · Service Worker
    离线优先：页面走 network-first（有网就拿最新的），静态资源走 cache-first。
    换版本只要改 CACHE 的名字。 */
-const CACHE = 'aq-v2-2026-12-09';
+const CACHE = 'aq-v3-2026-12-09';
 const SHELL = [
   './anxiety-quicklog.html',
+  './manifest.json',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
