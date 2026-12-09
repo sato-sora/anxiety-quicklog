@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2430">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="焦虑速记">
+<title>焦虑速记表</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<style>
+  :root{
+    --bg:#f5f3ee; --card:#fff; --ink:#1b2430; --sub:#6b7480; --line:#e2ded6;
+    --accent:#2f6f62; --accent-2:#3f8577; --warn:#a8442f; --chip:#eef2f0;
+    --shadow:0 1px 2px rgba(27,36,48,.06),0 8px 24px rgba(27,36,48,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14181d; --card:#1c2229; --ink:#e8eaed; --sub:#98a1ab; --line:#2b333c;
+      --accent:#4f9c8a; --accent-2:#5fae9b; --warn:#e07a63; --chip:#232b33;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+  body{
+    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    padding:0 0 96px;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:14px 14px 0}
+
+  header.bar{
+    position:sticky;top:0;z-index:40;background:var(--bg);
+    background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+    margin:0 -14px 12px;padding:10px 14px;
+    display:flex;align-items:center;gap:10px
+  }
+  header.bar h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.02em}
+  header.bar .sp{flex:1}
+  header.bar .dot{font-size:12px;color:var(--sub);min-height:16px}
+  button.inst{
+    display:inline-block;font:inherit;font-size:12px;font-weight:650;border-radius:20px;
+    padding:6px 12px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer
+  }
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px;margin:0 0 12px;box-shadow:var(--shadow)
+  }
+  .card h2{
+    font-size:13px;margin:0 0 10px;color:var(--sub);font-weight:650;
+    letter-spacing:.08em;text-transform:uppercase
+  }
+  label.fl{display:block;font-size:13px;color:var(--sub);margin:0 0 5px}
+  input[type=text],textarea{
+    width:100%;background:transparent;border:1px solid var(--line);border-radius:10px;
+    padding:11px 12px;font:inherit;font-size:16px;color:var(--ink);outline:none;
+    transition:border-color .15s
+  }
+  input[type=text]:focus,textarea:focus{border-color:var(--accent)}
+  textarea{resize:vertical;min-height:44px}
+  select{
+    -webkit-appearance:none;appearance:none;background:var(--chip);
+    border:1px solid var(--line);border-radius:10px;padding:10px 30px 10px 11px;
+    font:inherit;font-size:16px;color:var(--ink);outline:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4.5 6 8.5 10 4.5' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round'/></svg>");
+    background-repeat:no-repeat;background-position:right 10px center
+  }
+  select:focus{border-color:var(--accent)}
+  .row{display:flex;gap:8px;align-items:center}
+  .row > *{min-width:0}
+
+  /* ===== emotion chips ===== */
+  .catsel{margin:0 0 10px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{
+    font:inherit;font-size:14px;font-weight:600;cursor:pointer;
+    border:1px solid var(--line);background:var(--chip);color:var(--ink);
+    border-radius:20px;padding:7px 13px;transition:.12s;line-height:1.3
+  }
+  .chip:active{transform:scale(.96)}
+  .chip .g{font-size:11px;color:var(--sub);font-weight:500;margin-left:4px}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chip.on .g{color:rgba(255,255,255,.75)}
+  .hintline{font-size:12.5px;color:var(--sub);line-height:1.6;margin:8px 0 0}
+  .thinkline{font-size:12.5px;color:var(--sub);line-height:1.5;margin:6px 0 0;display:none}
+  .thinkline.on{display:block}
+
+  /* picked emotion rows */
+  .picked{margin:12px 0 0}
+  .picked .ph{font-size:12px;color:var(--sub);letter-spacing:.06em;margin:0 0 6px}
+  .erow{
+    display:grid;grid-template-columns:minmax(0,1fr) 74px 74px 26px;gap:7px;align-items:center;
+    border:1px solid var(--line);border-radius:11px;padding:11px 10px 9px;margin:0 0 10px;background:var(--card)
+  }
+  .erow .en{font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .erow .en .g{display:block;font-size:11px;color:var(--sub);font-weight:500;margin-top:1px}
+  .erow .del{justify-self:end;grid-column:4;display:none}
+  .erow select{padding:8px 26px 8px 9px;font-size:15px}
+  .erow .cell{position:relative}
+  .erow .cell::before{
+    content:attr(data-l);position:absolute;top:-8px;left:8px;background:var(--card);
+    font-size:10px;color:var(--sub);padding:0 3px;letter-spacing:.06em
+  }
+  .erow .rm{
+    border:0;background:transparent;color:var(--sub);font-size:18px;line-height:1;
+    padding:4px 6px;border-radius:8px;cursor:pointer
+  }
+  .erow .rm:active{background:var(--chip)}
+
+  /* custom emotion */
+  .custom{display:flex;gap:8px;margin:10px 0 0}
+  .custom input{flex:1}
+  .custom button{
+    flex:0 0 auto;font:inherit;font-size:14px;font-weight:650;border-radius:10px;
+    padding:0 14px;border:1px dashed var(--accent);background:transparent;color:var(--accent);cursor:pointer
+  }
+
+  /* thought block */
+  .think{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;background:var(--card);
+    background:color-mix(in srgb,var(--chip) 45%,var(--card))}
+  .think .head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .think .head .no{
+    width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;
+    font-size:12px;display:grid;place-items:center;font-weight:700;flex:none
+  }
+  .think .head .sp{flex:1}
+  .del{
+    border:0;background:transparent;color:var(--sub);font-size:18px;line-height:1;
+    padding:4px 6px;border-radius:8px;cursor:pointer
+  }
+  .del:active{background:var(--chip)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .grid2 > div{min-width:0}
+
+  /* details multi-select */
+  details.dd{position:relative;margin-top:8px}
+  details.dd > summary{
+    list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:10px;
+    padding:10px 11px;background:var(--chip);font-size:15px;color:var(--ink);
+    display:flex;align-items:center;gap:6px
+  }
+  details.dd > summary::-webkit-details-marker{display:none}
+  details.dd > summary .cnt{
+    margin-left:auto;font-size:12px;background:var(--accent);color:#fff;
+    border-radius:20px;padding:1px 8px;font-weight:650
+  }
+  details.dd > summary .cnt.zero{background:var(--line);color:var(--sub)}
+  details.dd[open] > summary{border-color:var(--accent)}
+  .dd-body{
+    margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+    padding:6px;max-height:46vh;overflow:auto
+  }
+  .dd-body label{
+    display:flex;align-items:center;gap:9px;padding:9px 8px;border-radius:8px;
+    font-size:15px;cursor:pointer
+  }
+  .dd-body label:active{background:var(--chip)}
+  .dd-body input[type=checkbox]{
+    width:20px;height:20px;flex:none;accent-color:var(--accent);margin:0
+  }
+  .dd-body .code{color:var(--sub);font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .dd-body .grouphdr{font-size:11px;color:var(--sub);letter-spacing:.08em;padding:8px 8px 4px}
+
+  /* buttons */
+  .actions{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:var(--bg);
+    background:color-mix(in srgb,var(--bg) 92%,transparent);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);
+    padding:9px 14px calc(9px + env(safe-area-inset-bottom));
+    display:flex;gap:8px;max-width:760px;margin:0 auto
+  }
+  button.btn{
+    flex:1;font:inherit;font-size:15px;font-weight:650;border-radius:11px;
+    padding:12px 10px;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);cursor:pointer;transition:transform .08s
+  }
+  button.btn:active{transform:scale(.975)}
+  button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.btn.ghost{flex:0 0 auto;padding:12px 14px}
+  button.mini{
+    font:inherit;font-size:14px;border-radius:10px;padding:9px 12px;
+    border:1px dashed var(--line);background:transparent;color:var(--accent);
+    cursor:pointer;font-weight:600
+  }
+
+  /* history */
+  .stat{font-size:12.5px;color:var(--sub);margin:0 0 10px;line-height:1.6}
+  .stat b{color:var(--accent);font-weight:650}
+  .hist-item{
+    border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin-bottom:8px;
+    background:var(--card);cursor:pointer
+  }
+  .hist-item .top{display:flex;gap:10px;align-items:flex-start}
+  .hist-item .t{flex:1;min-width:0}
+  .hist-item .ts{font-size:12px;color:var(--sub);font-family:ui-monospace,Menlo,monospace}
+  .hist-item .ev{font-size:14px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hist-item .emo{font-size:12px;color:var(--sub);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hist-item .detail{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;display:none}
+  .hist-item.open .detail{display:block}
+  .hist-item.open .ev{white-space:normal}
+  .detail .dsec{margin:0 0 10px}
+  .detail .dsec h4{font-size:12px;color:var(--sub);margin:0 0 5px;font-weight:650;letter-spacing:.06em}
+  .detail .dsec p{margin:0;font-size:14px;line-height:1.6;white-space:pre-wrap}
+  .detail .dnum{font-family:ui-monospace,Menlo,monospace;color:var(--accent);font-weight:650}
+  .detail .drow{display:flex;gap:6px;align-items:baseline;font-size:14px;margin:0 0 4px}
+  .detail .drow .lab{flex:1;min-width:0}
+  .detail .dbar{
+    height:6px;border-radius:4px;background:var(--chip);overflow:hidden;flex:0 0 72px;position:relative;top:-1px
+  }
+  .detail .dbar i{display:block;height:100%;background:var(--accent)}
+  .detail .dbar i.after{background:var(--accent-2);opacity:.55}
+  .detail table{width:100%;border-collapse:collapse;font-size:13.5px;margin:0 0 8px}
+  .detail th{text-align:left;font-size:11px;color:var(--sub);font-weight:650;padding:4px 6px 4px 0;border-bottom:1px solid var(--line)}
+  .detail td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+  .detail td.n{width:22px;color:var(--sub);font-family:ui-monospace,monospace}
+  .detail .tags{font-size:12px;color:var(--accent-2)}
+  .detail .alts{margin:0;padding:0 0 0 16px;font-size:13.5px;line-height:1.6}
+  .detail .alts li{margin:0 0 4px}
+  .empty{color:var(--sub);font-size:14px;text-align:center;padding:14px 0}
+
+  .hint{font-size:12.5px;color:var(--sub);line-height:1.7;margin:0}
+  .hint b{color:var(--ink);font-weight:650}
+  .toast{
+    position:fixed;left:50%;bottom:86px;transform:translate(-50%,14px);
+    background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;
+    font-size:14px;opacity:0;pointer-events:none;transition:.22s;z-index:99;max-width:90vw;
+    text-align:center
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .sepline{height:1px;background:var(--line);margin:12px 0}
+  .importwrap{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="bar">
+    <h1>焦虑速记表</h1>
+    <div class="sp"></div>
+    <div class="dot" id="saveState"></div>
+    <button class="inst" id="btnInstall" type="button">装到桌面</button>
+  </header>
+
+  <!-- ① 事件 -->
+  <section class="card">
+    <h2>① 事件 · 一句话</h2>
+    <label class="fl" for="event">时间 / 地点 / 和谁 / 发生了什么</label>
+    <textarea id="event" rows="2" placeholder="例：12-09 晚上 21:40，家里，手机上看到买家的消息还没回"></textarea>
+  </section>
+
+  <!-- ② 情绪 -->
+  <section class="card">
+    <h2>② 情绪 · 伯恩斯表 · 前 / 后打分</h2>
+    <div class="catsel">
+      <label class="fl" for="emoCat">分类（伯恩斯《焦虑自助疗法》13 个情绪词）</label>
+      <select id="emoCat"></select>
+    </div>
+    <div class="chips" id="emoChips"></div>
+    <div class="thinkline" id="emoThink"></div>
+    <div class="picked">
+      <div class="ph" id="emoPickedHdr">已选情绪（0=完全没有　100=极其强烈）</div>
+      <div id="emoPicked"></div>
+    </div>
+    <div class="custom">
+      <input type="text" id="emoCustom" placeholder="不在表里的情绪，自己填，例如：嫉妒、空虚">
+      <button type="button" id="emoAddCustom">＋ 加</button>
+    </div>
+    <p class="hintline">先打「之前」的分；写完新想法后，回来打「之后」的分——<b>数字是证据</b>，分数不动说明这轮没打通。</p>
+  </section>
+
+  <!-- ③ 想法 -->
+  <section class="card">
+    <h2>③ 想法 · 扭曲 · 打分</h2>
+    <div id="thoughts"></div>
+    <button class="mini" id="addThought" type="button">＋ 加一条想法</button>
+  </section>
+
+  <!-- ④ 历史 -->
+  <section class="card">
+    <h2>已保存 <span id="histCount" style="color:var(--accent)"></span></h2>
+    <p class="stat" id="statLine"></p>
+    <div id="history"></div>
+    <div class="sepline" id="histSep" style="display:none"></div>
+    <div class="importwrap" id="histTools" style="display:none">
+      <button class="btn" id="exportAll" type="button">导出全部</button>
+      <button class="btn" id="importBtn" type="button">导入合并</button>
+      <button class="btn ghost" id="clearAll" type="button" style="color:var(--warn)">清空</button>
+    </div>
+    <input type="file" id="importFile" accept=".md,.markdown,.txt,text/markdown,text/plain" multiple hidden>
+  </section>
+
+  <section class="card">
+    <p class="hint">
+      <b>用法：</b>填完点「保存」；点「复制」直接粘给我；点「导出」下载 .md。<br>
+      <b>换设备：</b>把导出的 .md 拿过来，点「导入合并」——会按「时间 + 事件」去重，不会重复。<br>
+      <b>装到桌面：</b>通过本地服务器打开（双击「启动焦虑速记表.bat」）后点右上角「装到桌面」，之后像 App 一样全屏用、离线也能开。<br>
+      数据只存在这台设备的浏览器里，不上传任何地方。
+    </p>
+  </section>
+</div>
+
+<div class="actions">
+  <button class="btn primary" id="btnSave" type="button">保存</button>
+  <button class="btn" id="btnCopy" type="button">复制</button>
+  <button class="btn" id="btnExport" type="button">导出</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= 数据表 ================= */
+
+  // 伯恩斯《焦虑自助疗法》"每日情绪日志"的 13 个情绪词 + 每个词背后的那句话
+  // 分组只是为了手机上好找，情绪词与解释严格取自原书第六章
+  const GROUPS = [
+    ["恐惧与警觉", "担心、害怕、身体绷紧 —— 你告诉自己：危险就在前面"],
+    ["羞耻与自卑", "怕被看见、怕被看低、觉得自己有缺陷"],
+    ["低落与丧失", "像失去了什么，或看不到头"],
+    ["自责与内疚", "觉得是自己的错，或违背了自己的原则"],
+    ["受挫与对抗", "觉得被不公平对待，或觉得被绑住了"]
+  ];
+  const EMOTIONS = [
+    { code:"ANX",  name:"焦虑 / 紧张 / 担心", group:"恐惧与警觉",
+      think:"我处在危险之中，可怕的事即将发生" },
+    { code:"PAN",  name:"惊恐", group:"恐惧与警觉",
+      think:"我马上要晕倒、发疯、死掉或失控" },
+    { code:"EMB",  name:"尴尬", group:"羞耻与自卑",
+      think:"我在别人面前像个白痴" },
+    { code:"SHY",  name:"害羞", group:"羞耻与自卑",
+      think:"别人会看出我很紧张，并因此看不起我" },
+    { code:"SHD",  name:"羞愧", group:"羞耻与自卑",
+      think:"别人会看到我有多糟，觉得我有很多缺点" },
+    { code:"INF",  name:"自卑", group:"羞耻与自卑",
+      think:"我是失败品，达不到应有的期待" },
+    { code:"LON",  name:"孤独", group:"低落与丧失",
+      think:"我不值得被爱，注定要永远孤独" },
+    { code:"BLU",  name:"忧郁", group:"低落与丧失",
+      think:"我是个失败者，或我失去了对自尊很重要的东西" },
+    { code:"HOP",  name:"无望", group:"低落与丧失",
+      think:"我的问题永远解决不了，痛苦会一直持续" },
+    { code:"GUI",  name:"愧疚", group:"自责与内疚",
+      think:"我是个坏人，我违背了自己的价值观" },
+    { code:"FRU",  name:"沮丧", group:"受挫与对抗",
+      think:"别人或事情本应该符合我的期待" },
+    { code:"ANG",  name:"愤怒", group:"受挫与对抗",
+      think:"别人自私、不公平地对待我，利用我" },
+    { code:"BON",  name:"束缚", group:"受挫与对抗",
+      think:"我必须屈从于配偶 / 爱人 / 朋友 / 家人" }
+  ];
+
+  const DISTORTIONS = [
+    ["AON","非黑即白","只有完美或彻底失败两档"],
+    ["OG","过度概括","一次失败 = 永远失败"],
+    ["MF","心理过滤","只挑负面细节，过滤掉正面"],
+    ["DP","优势打折","好事被说成「不算」「运气」"],
+    ["JTC","妄下结论","没证据就断定结果或别人的看法"],
+    ["MAG","放大","把风险和后果放到最大"],
+    ["ER","情绪化推论","「我感觉害怕，所以一定有危险」"],
+    ["SH","应该句式","用应该 / 必须鞭打自己"],
+    ["LAB","乱贴标签","「我是废物」「我太蠢了」"],
+    ["SB","罪责归己","把不该自己负的责任全揽过来"],
+    ["HIND","后见之明 ✳","用今天的结果审判昨天的决定"],
+    ["SINGLE","单因归因 ✳","多种解释里只取最坏那一个"]
+  ];
+  const SCORES = ["","0","10","20","30","40","50","60","70","80","90","100"];
+  const KEY_DRAFT = "aq2_draft";
+  const KEY_HIST  = "aq2_hist";
+  const OLD_DRAFT = "aq_draft_v1";
+  const OLD_HIST  = "aq_hist_v1";
+
+  const $ = s => document.querySelector(s);
+  const el = (tag, cls, txt) => {
+    const n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(txt != null) n.textContent = txt;
+    return n;
+  };
+  const pad = n => String(n).padStart(2,"0");
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  function stamp(d){
+    d = d || new Date();
+    return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes());
+  }
+  function toast(msg){
+    const t = $("#toast");
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("on"), 2200);
+  }
+  function scoreSelect(sel, val){
+    sel.innerHTML = SCORES.map(v => '<option value="'+v+'">'+(v===""?"—":v)+'</option>').join("");
+    sel.value = val || "";
+  }
+  function emoByCode(c){ return EMOTIONS.find(e => e.code === c); }
+  function emoBySnippet(s){
+    if(!s) return null;
+    const t = s.replace(/\s/g,"");
+    let best = null, bestLen = 0;
+    for(const e of EMOTIONS){
+      for(const piece of e.name.split(" / ")){
+        const p = piece.replace(/\s/g,"");
+        if(t.includes(p) && p.length > bestLen){ best = e; bestLen = p.length; }
+      }
+    }
+    return best;
+  }
+
+  /* ================= 情绪：分类 + 标签 ================= */
+
+  const picked = [];   // {code, name, group, before, after}
+  let customSeq = 0;
+
+  function buildCatSelect(){
+    const sel = $("#emoCat");
+    sel.innerHTML = "";
+    const all = el("option", null, "全部（13 个情绪词）");
+    all.value = "__all__";
+    sel.append(all);
+    GROUPS.forEach(([g]) => {
+      const o = el("option", null, g);
+      o.value = g;
+      sel.append(o);
+    });
+    sel.value = "__all__";
+    sel.onchange = () => { renderChips(); showThink(null); };
+  }
+
+  function renderChips(){
+    const g = $("#emoCat").value;
+    const box = $("#emoChips");
+    box.innerHTML = "";
+    EMOTIONS.filter(e => g === "__all__" || e.group === g).forEach(e => {
+      const b = el("button","chip");
+      b.type = "button";
+      const isOn = picked.some(p => p.code === e.code);
+      if(isOn) b.classList.add("on");
+      b.append(document.createTextNode(e.name.replace(/ \/ /g,"/")));
+      b.append(el("span","g", e.group));
+      b.title = e.think;
+      b.onclick = () => { toggleEmotion(e); showThink(e); };
+      box.append(b);
+    });
+  }
+
+  function showThink(e){
+    const line = $("#emoThink");
+    if(!e){ line.classList.remove("on"); line.textContent = ""; return; }
+    line.textContent = "「" + e.name + "」背后的那句话：" + e.think + "　→ 第 ③ 步照这个方向找想法。";
+    line.classList.add("on");
+  }
+
+  function toggleEmotion(e){
+    const i = picked.findIndex(p => p.code === e.code);
+    if(i >= 0) picked.splice(i,1);
+    else picked.push({ code:e.code, name:e.name, group:e.group, before:"", after:"" });
+    renderChips(); renderPicked(); save(true);
+  }
+
+  function addCustomEmotion(){
+    const inp = $("#emoCustom");
+    const name = inp.value.trim();
+    if(!name){ toast("先写一个情绪词"); return; }
+    const code = "X" + (++customSeq);
+    picked.push({ code, name, group:"自定义", before:"", after:"" });
+    inp.value = "";
+    renderPicked(); save(true);
+  }
+
+  function renderPicked(){
+    const box = $("#emoPicked");
+    box.innerHTML = "";
+    if(!picked.length){
+      const e = el("div","empty","还没选情绪。点上面的标签，或自己填一个。");
+      e.style.padding = "6px 0"; e.style.textAlign = "left";
+      box.append(e);
+      return;
+    }
+    picked.forEach((p, idx) => {
+      const row = el("div","erow");
+      const name = el("div","en", p.name);
+      name.append(el("span","g", p.group));
+      row.append(name);
+
+      const c1 = el("div","cell");
+      c1.dataset.l = "之前";
+      const s1 = el("select");
+      scoreSelect(s1, p.before);
+      s1.onchange = () => { picked[idx].before = s1.value; save(true); };
+      c1.append(s1);
+
+      const c2 = el("div","cell");
+      c2.dataset.l = "之后";
+      const s2 = el("select");
+      scoreSelect(s2, p.after);
+      s2.onchange = () => { picked[idx].after = s2.value; save(true); };
+      c2.append(s2);
+
+      const rm = el("button","rm","×");
+      rm.type = "button";
+      rm.title = "移除这个情绪";
+      rm.onclick = () => { picked.splice(idx,1); renderChips(); renderPicked(); save(true); };
+      row.append(c1, c2, rm);
+      box.append(row);
+    });
+  }
+
+  /* ================= 想法 ================= */
+
+  let thoughtSeq = 0;
+  function addThought(data){
+    data = data || {};
+    const box = el("div","think");
+
+    const head = el("div","head");
+    const no = el("div","no", String(document.querySelectorAll(".think").length + 1));
+    const sp = el("div","sp");
+    const del = el("button","del","×");
+    del.type = "button";
+    del.title = "删除这条";
+    del.onclick = () => { box.remove(); renumber(); save(); };
+    head.append(no, sp, del);
+
+    const ta = el("textarea");
+    ta.rows = 2;
+    ta.placeholder = "脑子里那句话，原封不动打出来（一句，别修饰）";
+    ta.value = data.text || "";
+    ta.oninput = save;
+
+    const g1 = el("div","grid2");
+    const dA = el("div");
+    dA.append(el("label","fl","相信程度 · 之前"));
+    const selBefore = el("select"); scoreSelect(selBefore, data.before);
+    selBefore.onchange = save;
+    dA.append(selBefore);
+
+    const dB = el("div");
+    dB.append(el("label","fl","相信程度 · 之后"));
+    const selAfter = el("select"); scoreSelect(selAfter, data.after);
+    selAfter.onchange = save;
+    dB.append(selAfter);
+    g1.append(dA,dB);
+
+    const dd = el("details","dd");
+    const sum = el("summary");
+    sum.append(el("span",null,"认知扭曲"));
+    const cnt = el("span","cnt zero","0");
+    sum.append(cnt);
+    dd.append(sum);
+
+    const body = el("div","dd-body");
+    body.append(el("div","grouphdr","勾选命中的扭曲（可多选）"));
+    DISTORTIONS.forEach(([code,name,desc])=>{
+      const lab = el("label");
+      const cb = el("input"); cb.type = "checkbox"; cb.value = code;
+      if((data.tags||[]).includes(code)) cb.checked = true;
+      cb.onchange = () => { refreshCount(); save(); };
+      const txt = el("span");
+      txt.innerHTML = "<b>"+name+"</b> <span class='code'>"+code+"</span><br><span style='color:var(--sub);font-size:12.5px'>"+desc+"</span>";
+      lab.append(cb, txt);
+      body.append(lab);
+    });
+    dd.append(body);
+
+    function refreshCount(){
+      const n = body.querySelectorAll("input:checked").length;
+      cnt.textContent = n ? String(n) : "0";
+      cnt.classList.toggle("zero", n === 0);
+    }
+    refreshCount();
+
+    const altLabel = el("label","fl","新想法（100% 真实 + 让原想法站不住）");
+    altLabel.style.marginTop = "10px";
+    const alt = el("textarea");
+    alt.rows = 2;
+    alt.placeholder = "改写之后的那句话";
+    alt.value = data.alt || "";
+    alt.oninput = save;
+
+    const g2 = el("div","grid2");
+    const dC = el("div");
+    dC.append(el("label","fl","新想法信度"));
+    const selAlt = el("select"); scoreSelect(selAlt, data.altScore);
+    selAlt.onchange = save;
+    dC.append(selAlt);
+    g2.append(dC);
+
+    box.append(head, ta, g1, dd, altLabel, alt, g2);
+    $("#thoughts").append(box);
+    renumber();
+    return box;
+  }
+  function renumber(){
+    document.querySelectorAll(".think .no").forEach((n,i)=>{ n.textContent = String(i+1); });
+  }
+
+  /* ================= 读取 / 保存 ================= */
+
+  function collect(){
+    const thoughts = [];
+    document.querySelectorAll(".think").forEach(box=>{
+      const text = box.querySelector("textarea").value.trim();
+      const sels = box.querySelectorAll("select");
+      const tags = Array.from(box.querySelectorAll(".dd-body input:checked")).map(c=>c.value);
+      const altEl = box.querySelectorAll("textarea")[1];
+      if(!text && !altEl.value.trim() && !tags.length && !sels[0].value) return;
+      thoughts.push({
+        text,
+        before: sels[0].value,
+        after: sels[1].value,
+        tags,
+        alt: altEl.value.trim(),
+        altScore: sels[2].value
+      });
+    });
+    return {
+      ts: stamp(),
+      event: $("#event").value.trim(),
+      emotions: picked.map(p => ({
+        code:p.code, name:p.name, group:p.group, before:p.before||"", after:p.after||""
+      })),
+      thoughts
+    };
+  }
+
+  const clean = (s) => (s || "—").replace(/\|/g,"/").replace(/\n/g," ");
+  function codeName(c){
+    const f = DISTORTIONS.find(d=>d[0]===c);
+    return f ? f[1].replace(" ✳","") : c;
+  }
+
+  function toMarkdown(r){
+    const L = [];
+    L.push("### " + r.ts);
+    L.push("**事件**：" + (r.event || "（空）"));
+    if(r.emotions && r.emotions.length){
+      L.push("");
+      L.push("**情绪**（前 → 后）：");
+      L.push("| 情绪 | 之前 | 之后 |");
+      L.push("|---|---|---|");
+      r.emotions.forEach(e => {
+        L.push("| " + clean(e.name) + " | " + (e.before || "—") + " | " + (e.after || "—") + " |");
+      });
+    }
+    L.push("");
+    if(!r.thoughts.length){ L.push("（无想法记录）"); }
+    else {
+      L.push("**消极想法**：");
+      L.push("| # | 想法 | 前 | 认知扭曲 | 后 |");
+      L.push("|---|---|---|---|---|");
+      r.thoughts.forEach((t,i)=>{
+        const tags = t.tags.map(c => c + " " + codeName(c)).join("、") || "—";
+        L.push("| " + (i+1) + " | " + clean(t.text) + " | " + (t.before||"—") + " | " + tags + " | " + (t.after||"—") + " |");
+      });
+      const alts = r.thoughts.filter(t=>t.alt);
+      if(alts.length){
+        L.push("");
+        L.push("**新想法**：");
+        alts.forEach(t=>{
+          L.push("- " + t.alt.replace(/\n/g," ") + (t.altScore ? "（信度 " + t.altScore + "）" : ""));
+        });
+      }
+    }
+    return L.join("\n");
+  }
+  function bundle(records, title){
+    const head = "# 焦虑速记 · " + (title || stamp());
+    return head + "\n\n" + records.map(toMarkdown).join("\n\n---\n\n") + "\n";
+  }
+
+  function loadHist(){
+    try { return JSON.parse(localStorage.getItem(KEY_HIST) || "[]"); } catch(e){ return []; }
+  }
+  function saveHist(arr){
+    localStorage.setItem(KEY_HIST, JSON.stringify(arr.slice(0,500)));
+    renderHist();
+  }
+
+  function migrateV1(){
+    if(localStorage.getItem(KEY_HIST) !== null) return;
+    let old = [];
+    try { old = JSON.parse(localStorage.getItem(OLD_HIST) || "[]"); } catch(e){ old = []; }
+    if(!Array.isArray(old) || !old.length) return;
+    const out = old.map(r => {
+      const emos = [];
+      if(r.mood){
+        const found = emoBySnippet(r.mood);
+        emos.push({
+          code: found ? found.code : "X0",
+          name: found ? found.name : r.mood,
+          group: found ? found.group : "自定义",
+          before: r.moodScore || "",
+          after: ""
+        });
+      }
+      return {
+        id: uid(),
+        ts: r.ts || stamp(),
+        event: r.event || "",
+        emotions: emos,
+        thoughts: (r.thoughts || []).map(t => ({
+          text: t.text || "", before: t.before || "", after: t.after || "",
+          tags: t.tags || [], alt: t.alt || "", altScore: t.altScore || ""
+        }))
+      };
+    });
+    localStorage.setItem(KEY_HIST, JSON.stringify(out));
+  }
+
+  /* ================= 历史：列表 + 详情 + 统计 ================= */
+
+  const openSet = new Set();
+
+  function fmtShort(n){ return (n === "" || n == null) ? "—" : String(n); }
+
+  function renderHist(){
+    const arr = loadHist();
+    const box = $("#history");
+    box.innerHTML = "";
+    $("#histCount").textContent = arr.length ? "(" + arr.length + ")" : "";
+    $("#histSep").style.display = arr.length ? "block" : "none";
+    $("#histTools").style.display = arr.length ? "flex" : "none";
+
+    // 统计：所有有前/后分数的情绪点
+    let pairs = 0, sumDown = 0, drop3 = 0;
+    arr.forEach(r => (r.emotions||[]).forEach(e => {
+      if(e.before !== "" && e.after !== ""){ pairs++; sumDown += (Number(e.before) - Number(e.after)); }
+    }));
+    arr.forEach(r => (r.thoughts||[]).forEach(t => {
+      if(t.before !== "" && t.after !== "" && Number(t.before) - Number(t.after) >= 20) drop3++;
+    }));
+    const stat = $("#statLine");
+    if(!arr.length){
+      stat.textContent = "";
+    } else {
+      const avg = pairs ? Math.round(sumDown / pairs) : null;
+      stat.innerHTML = "本机共 <b>" + arr.length + "</b> 条记录 · 有前后分数的情绪点 <b>" + pairs +
+        "</b> 个" + (avg === null ? "" : " · 平均下降 <b>" + avg + "</b> 分") +
+        (drop3 ? " · 想法降幅≥20 的次数 <b>" + drop3 + "</b>" : "");
+    }
+
+    if(!arr.length){
+      box.append(el("div","empty","还没有保存的记录"));
+      return;
+    }
+
+    arr.forEach((r, idx) => {
+      const item = el("div","hist-item");
+      if(openSet.has(r.id)) item.classList.add("open");
+
+      const top = el("div","top");
+      const t = el("div","t");
+      t.append(el("div","ts", r.ts));
+      t.append(el("div","ev", r.event || "（无事件）"));
+      const emoTxt = (r.emotions||[]).map(e =>
+        e.name.split(" / ")[0] + (e.before ? " " + e.before : "") + (e.after ? "→" + e.after : "")
+      ).join(" · ");
+      if(emoTxt) t.append(el("div","emo", emoTxt));
+
+      const del = el("button","del","×");
+      del.type = "button";
+      del.title = "删除这条";
+      del.onclick = (ev) => {
+        ev.stopPropagation();
+        if(!confirm("删除这条记录？")) return;
+        const a = loadHist(); a.splice(idx,1); saveHist(a); toast("已删除");
+      };
+      top.append(t, del);
+      item.append(top, buildDetail(r));
+
+      item.onclick = () => {
+        const on = item.classList.toggle("open");
+        if(on) openSet.add(r.id); else openSet.delete(r.id);
+      };
+      box.append(item);
+    });
+  }
+
+  function buildDetail(r){
+    const d = el("div","detail");
+
+    const s1 = el("div","dsec");
+    s1.append(el("h4", null, "事件"));
+    s1.append(el("p", null, r.event || "（空）"));
+    d.append(s1);
+
+    if((r.emotions||[]).length){
+      const s2 = el("div","dsec");
+      s2.append(el("h4", null, "情绪 · 之前 → 之后"));
+      r.emotions.forEach(e => {
+        const row = el("div","drow");
+        row.append(el("span","lab", e.name));
+        const b1 = el("div","dbar");
+        const i1 = el("i");
+        i1.style.width = Math.max(0, Math.min(100, Number(e.before) || 0)) + "%";
+        b1.append(i1);
+        if(e.before !== "") row.append(el("span","dnum", String(e.before)));
+        if(e.after !== ""){
+          const b2 = el("div","dbar");
+          const i2 = el("i","after");
+          i2.style.width = Math.max(0, Math.min(100, Number(e.after) || 0)) + "%";
+          b2.append(i2);
+          row.append(b2, el("span","dnum","→ " + e.after));
+        }
+        s2.append(row);
+      });
+      d.append(s2);
+    }
+
+    if((r.thoughts||[]).length){
+      const s3 = el("div","dsec");
+      s3.append(el("h4", null, "消极想法"));
+      const tb = el("table");
+      const thead = el("thead");
+      const hr = el("tr");
+      ["#","想法","前","认知扭曲","后"].forEach(h => hr.append(el("th", null, h)));
+      thead.append(hr); tb.append(thead);
+      const tbody = el("tbody");
+      r.thoughts.forEach((t,i) => {
+        const tr = el("tr");
+        tr.append(el("td","n", String(i+1)));
+        tr.append(el("td", null, t.text || "—"));
+        tr.append(el("td", null, fmtShort(t.before)));
+        const tdTag = el("td","tags", t.tags.map(c => (codeName(c) === c ? c : c + " " + codeName(c))).join("、") || "—");
+        tr.append(tdTag);
+        tr.append(el("td", null, fmtShort(t.after)));
+        tbody.append(tr);
+      });
+      tb.append(tbody);
+      s3.append(tb);
+      d.append(s3);
+
+      const alts = r.thoughts.filter(t => t.alt);
+      if(alts.length){
+        const s4 = el("div","dsec");
+        s4.append(el("h4", null, "新想法"));
+        const ul = el("ul","alts");
+        alts.forEach(t => {
+          const li = el("li", null, t.alt + (t.altScore ? "（信度 " + t.altScore + "）" : ""));
+          ul.append(li);
+        });
+        s4.append(ul);
+        d.append(s4);
+      }
+    }
+    return d;
+  }
+
+  /* ================= 导入合并 ================= */
+
+  function parseEmotionName(s){
+    const found = emoBySnippet(s);
+    if(found) return { code: found.code, name: found.name, group: found.group };
+    return { code: "X" + (++customSeq), name: s.trim(), group: "自定义" };
+  }
+
+  // 兼容 v2（三列表格情绪 + 五列想法表）与 v1（**情绪**：焦虑 60 + 五列想法表）
+  function parseMarkdown(text){
+    const recs = [];
+    const chunks = text.split(/\n(?=###\s+\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})/);
+    const cellScore = (s) => /^\d{1,3}$/.test((s || "").trim()) ? s.trim() : "";
+
+    for(const chunk of chunks){
+      const m = chunk.match(/###\s+(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})/);
+      if(!m) continue;
+      const ts = m[1];
+
+      const lines = chunk.split("\n");
+      const eventLine = lines.find(l => /^\s*\*\*事件\*\*/.test(l));
+      const event = eventLine
+        ? eventLine.replace(/^\s*\*\*事件\*\*\s*[：:]\s*/, "").trim()
+        : "";
+
+      const emotions = [];
+      const thoughts = [];
+      const alts = [];
+      let inAlt = false;
+
+      for(const line of lines){
+        const t = line.trim();
+
+        if(/^\*\*新想法\*\*/.test(t)){ inAlt = true; continue; }
+
+        // v1：**情绪**：焦虑 60
+        if(/^\*\*情绪\*\*/.test(t) && t.indexOf("（前") < 0 && t.indexOf("(") < 0){
+          const body = t.replace(/^\*\*情绪\*\*\s*[：:]\s*/, "").trim();
+          if(body){
+            const sc = body.match(/(\d{1,3})\s*$/);
+            const nm = body.replace(/\s*\d{1,3}\s*$/, "").trim();
+            if(nm){
+              const p = parseEmotionName(nm);
+              emotions.push({ code:p.code, name:p.name, group:p.group,
+                before: sc ? sc[1] : "", after: "" });
+            }
+          }
+          continue;
+        }
+
+        if(inAlt && /^-\s+/.test(t)){
+          const sc = t.match(/（信度\s*(\d{1,3})）/);
+          const body = t.replace(/（信度\s*\d{1,3}）/, "").replace(/^-\s+/, "").trim();
+          if(body) alts.push({ text: body, score: sc ? sc[1] : "" });
+          continue;
+        }
+
+        if(!t.startsWith("|")){ continue; }
+        const cells = t.split("|").map(s => s.trim());
+
+        // 情绪表：| 情绪 | 之前 | 之后 |  → ["", name, before, after, ""]
+        if(cells.length === 5){
+          const name = cells[1];
+          if(!name || /^[-:]+$/.test(name) || name === "情绪") continue;
+          const b = cellScore(cells[2]), a = cellScore(cells[3]);
+          if(!b && !a) continue;
+          if(emotions.some(e => e.name.indexOf(name) === 0)) continue;
+          const p = parseEmotionName(name);
+          emotions.push({ code:p.code, name:p.name, group:p.group, before:b, after:a });
+          continue;
+        }
+
+        // 想法表：| # | 想法 | 前 | 认知扭曲 | 后 | → ["", n, text, before, tags, after, ""]
+        if(cells.length === 7){
+          if(!/^\d+$/.test(cells[1])) continue;
+          const tags = (cells[4] && cells[4] !== "—")
+            ? cells[4].split("、").map(s => {
+                const mm = s.trim().match(/^([A-Z]{2,6})\b/);
+                return mm ? mm[1] : null;
+              }).filter(Boolean)
+            : [];
+          thoughts.push({
+            text: cells[2] === "—" ? "" : cells[2],
+            before: cellScore(cells[3]),
+            after: cellScore(cells[5]),
+            tags, alt: "", altScore: ""
+          });
+        }
+      }
+
+      // 新想法按顺序挂到想法上
+      alts.forEach((a, i) => {
+        if(thoughts[i]){ thoughts[i].alt = a.text; thoughts[i].altScore = a.score; }
+        else thoughts.push({ text:"", before:"", after:"", tags:[], alt:a.text, altScore:a.score });
+      });
+
+      recs.push({ id: uid(), ts, event, emotions, thoughts });
+    }
+    return recs;
+  }
+
+  async function importFiles(files){
+    const existing = loadHist();
+    const seen = new Set(existing.map(r => r.ts + "|" + (r.event || "").slice(0, 40)));
+    let added = 0, skipped = 0, bad = 0;
+    for(const f of files){
+      let text = "";
+      try { text = await f.text(); } catch(e){ bad++; continue; }
+      const recs = parseMarkdown(text);
+      if(!recs.length){ bad++; continue; }
+      for(const r of recs){
+        const key = r.ts + "|" + (r.event || "").slice(0, 40);
+        if(seen.has(key)){ skipped++; continue; }
+        seen.add(key);
+        existing.unshift(r);
+        added++;
+      }
+    }
+    if(added) saveHist(existing);
+    toast("导入 " + added + " 条" + (skipped ? " · 跳过重复 " + skipped + " 条" : "") + (bad ? " · " + bad + " 个文件没识别" : ""));
+  }
+
+  /* ================= 草稿 ================= */
+
+  let saveTimer = null;
+  function save(quiet){
+    const data = collect();
+    if(!data.event && !data.emotions.length && !data.thoughts.length){ setState("", quiet); return; }
+    localStorage.setItem(KEY_DRAFT, JSON.stringify(data));
+    setState("草稿已存", quiet);
+  }
+  function setState(s, quiet){
+    $("#saveState").textContent = s || "";
+    if(!s) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(()=>{ $("#saveState").textContent = ""; }, 1600);
+  }
+
+  function resetForm(){
+    localStorage.removeItem(KEY_DRAFT);
+    $("#event").value = "";
+    picked.length = 0;
+    thoughtSeq = 0;
+    $("#thoughts").innerHTML = "";
+    renderChips(); renderPicked();
+    addThought(); addThought();
+    $("#saveState").textContent = "";
+    showThink(null);
+  }
+
+  function restoreDraft(){
+    let d;
+    try { d = JSON.parse(localStorage.getItem(KEY_DRAFT) || "null"); } catch(e){ d = null; }
+    if(!d){
+      // 迁移旧草稿里的自由情绪词
+      let old = null;
+      try { old = JSON.parse(localStorage.getItem(OLD_DRAFT) || "null"); } catch(e){ old = null; }
+      if(old && old.mood){
+        const p = parseEmotionName(old.mood);
+        picked.push({ code:p.code, name:p.name, group:p.group, before: old.moodScore || "", after:"" });
+      }
+      renderChips(); renderPicked();
+      addThought(); addThought(); return;
+    }
+    $("#event").value = d.event || "";
+    (d.emotions || []).forEach(e => {
+      const hit = emoByCode(e.code);
+      picked.push({
+        code: e.code, name: e.name || (hit ? hit.name : e.code),
+        group: e.group || (hit ? hit.group : "自定义"),
+        before: e.before || "", after: e.after || ""
+      });
+    });
+    renderChips(); renderPicked();
+    const list = d.thoughts || [];
+    if(!list.length){ addThought(); addThought(); }
+    else list.forEach(t => addThought(t));
+  }
+
+  /* ================= 剪贴板 / 下载 ================= */
+
+  async function copyText(txt){
+    try{
+      if(navigator.clipboard && window.isSecureContext){
+        await navigator.clipboard.writeText(txt); return true;
+      }
+      throw new Error("no clipboard");
+    }catch(e){
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed"; ta.style.top = "-9999px";
+      document.body.append(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch(e2){ ok = false; }
+      ta.remove();
+      return ok;
+    }
+  }
+  function download(name, txt){
+    const blob = new Blob([txt], {type:"text/markdown;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  }
+
+  /* ================= 接线 ================= */
+
+  buildCatSelect();
+
+  ["event"].forEach(id=>{
+    const n = document.getElementById(id);
+    n.addEventListener("input", ()=>save(true));
+  });
+
+  $("#addThought").addEventListener("click", ()=>{ addThought(); save(true); });
+  $("#emoAddCustom").addEventListener("click", addCustomEmotion);
+  $("#emoCustom").addEventListener("keydown", (e)=>{ if(e.key === "Enter"){ e.preventDefault(); addCustomEmotion(); } });
+
+  $("#btnSave").addEventListener("click", ()=>{
+    const r = collect();
+    if(!r.event && !r.emotions.length && !r.thoughts.length){ toast("先填一点内容"); return; }
+    const arr = loadHist();
+    arr.unshift(Object.assign({ id: uid() }, r));
+    saveHist(arr);
+    toast("已保存 · 共 " + arr.length + " 条");
+    resetForm();
+  });
+
+  $("#btnCopy").addEventListener("click", async ()=>{
+    const r = collect();
+    if(!r.event && !r.emotions.length && !r.thoughts.length){ toast("先填一点内容"); return; }
+    const ok = await copyText(toMarkdown(r));
+    toast(ok ? "已复制，粘给我就行" : "复制没成功，试试点「导出」");
+  });
+
+  $("#btnExport").addEventListener("click", ()=>{
+    const r = collect();
+    if(!r.event && !r.emotions.length && !r.thoughts.length){ toast("先填一点内容"); return; }
+    download("焦虑速记_" + r.ts.replace(/[-: ]/g,"") + ".md", bundle([r]));
+    toast("已导出 .md");
+  });
+
+  $("#exportAll").addEventListener("click", ()=>{
+    const arr = loadHist();
+    if(!arr.length) return;
+    download("焦虑速记_全部_" + stamp().replace(/[-: ]/g,"") + ".md", bundle(arr.slice().reverse(), "全部记录 · " + arr.length + " 条"));
+    toast("已导出全部");
+  });
+
+  $("#importBtn").addEventListener("click", ()=> $("#importFile").click());
+  $("#importFile").addEventListener("change", async (e)=>{
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if(files.length) await importFiles(files);
+  });
+
+  $("#clearAll").addEventListener("click", ()=>{
+    if(!confirm("清空全部已保存记录？建议先「导出全部」。")) return;
+    localStorage.removeItem(KEY_HIST);
+    renderHist(); toast("已清空");
+  });
+
+  document.addEventListener("click", (e)=>{
+    document.querySelectorAll("details.dd[open]").forEach(d=>{
+      if(!d.contains(e.target)) d.open = false;
+    });
+  });
+
+  /* ================= PWA ================= */
+
+  let deferredPrompt = null;
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+                (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const standalone = window.matchMedia("(display-mode: standalone)").matches ||
+                     window.navigator.standalone === true;
+
+  function installLabel(){
+    const b = $("#btnInstall");
+    if(standalone){ b.style.display = "none"; return; }
+    b.style.display = "inline-block";
+    b.textContent = (isIOS || !window.isSecureContext || location.protocol === "file:") ? "加到桌面" : "装到桌面";
+  }
+  installLabel();
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const b = $("#btnInstall");
+    b.style.display = "inline-block";
+    b.textContent = "装到桌面";
+  });
+
+  $("#btnInstall").addEventListener("click", async () => {
+    const b = $("#btnInstall");
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      try { await deferredPrompt.userChoice; } catch(e){}
+      deferredPrompt = null;
+      b.style.display = "none";
+      return;
+    }
+    if(isIOS){
+      toast("Safari：点底部「分享」⤴ → 向下找「添加到主屏幕」");
+      return;
+    }
+    if(location.protocol === "file:"){
+      toast("本地文件模式没法装。用「启动焦虑速记表.bat」打开再点这里");
+      return;
+    }
+    if(!window.isSecureContext){
+      toast("Chrome：右上 ⋮ →「添加到主屏幕」（局域网 http 下没有离线缓存）");
+      return;
+    }
+    toast("浏览器地址栏菜单里选「安装 / 添加到主屏幕」");
+  });
+
+  window.addEventListener("appinstalled", () => {
+    $("#btnInstall").style.display = "none";
+    toast("已装到桌面");
+  });
+  if("serviceWorker" in navigator && location.protocol !== "file:"){
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  /* ================= 启动 ================= */
+
+  migrateV1();
+  restoreDraft();
+  renderHist();
+})();
+</script>
+</body>
+</html>

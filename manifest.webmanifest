@@ -1,0 +1,19 @@
+{
+  "name": "焦虑速记表",
+  "short_name": "焦虑速记",
+  "description": "伯恩斯每日情绪日志的快速版：事件 → 情绪分类打分 → 想法与认知扭曲 → 新想法。数据只存本机。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./anxiety-quicklog.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#f5f3ee",
+  "theme_color": "#2f6f62",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
